@@ -34,8 +34,8 @@ A comprehensive Next.js-based municipal services platform for citizen engagement
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/SIH-BIT/jansetu.git
-   cd jansetu
+   git clone https://github.com/JHA-geek-AYUSH/SIH-BIT.git
+   cd SIH-BIT
    ```
 
 2. **Install dependencies**
@@ -69,24 +69,11 @@ A comprehensive Next.js-based municipal services platform for citizen engagement
 
 4. **Database Setup**
    
-   Choose one of the following options:
-   
-   **Option A: MongoDB Atlas (Recommended)**
+   **MongoDB Atlas (Recommended)**
    - Create account at [MongoDB Atlas](https://cloud.mongodb.com)
    - Create a free cluster
    - Get connection string and update `MONGODB_URI`
    
-   **Option B: Local MongoDB**
-   ```bash
-   # Install MongoDB locally or use Docker
-   docker run -d -p 27017:27017 --name mongodb mongo:latest
-   ```
-   
-   **Option C: Docker Compose**
-   ```bash
-   # Use the included docker-compose.yml (if available)
-   docker-compose up -d
-   ```
 
 5. **Start the application**
    ```bash
@@ -152,9 +139,6 @@ npm run build
 
 # Start production server
 npm run start
-
-# Lint code
-npm run lint
 ```
 
 ### Key Features Implementation
@@ -292,16 +276,6 @@ export const FEATURES = {
    - **Docker**: Use provided Dockerfile
    - **PM2**: For Node.js servers
 
-### Docker Deployment
-
-```bash
-# Build Docker image
-docker build -t jansetu .
-
-# Run container
-docker run -p 3000:3000 -e MONGODB_URI="your-uri" jansetu
-```
-
 ### Production Considerations
 
 - Use cloud file storage (AWS S3, Cloudinary)
@@ -394,24 +368,10 @@ Enable debug logging:
 DEBUG=jansetu:* npm run dev
 ```
 
-## 📞 Support
-
-- **Documentation**: Check `/docs` directory for detailed guides
-- **Issues**: Report bugs on GitHub Issues
-- **Discussions**: Use GitHub Discussions for questions
-- **Email**: Contact development team for urgent issues
-
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## 🙏 Acknowledgments
-
-- Next.js team for the amazing framework
-- Vercel for hosting and deployment tools
-- MongoDB for the database solution
-- All contributors and testers
 
 ---
 
-**Built with ❤️ for better civic engagement in Jharkhand**
