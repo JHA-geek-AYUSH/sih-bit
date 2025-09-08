@@ -41,6 +41,9 @@ A comprehensive Next.js-based municipal services platform for citizen engagement
 2. **Install dependencies**
    ```bash
    npm install
+   
+   # If you encounter dependency conflicts, use:
+   npm install --legacy-peer-deps
    ```
 
 3. **Environment Setup**
@@ -365,6 +368,13 @@ npm run test:e2e
 - Run `npm install` to update dependencies
 - Check Node.js version compatibility
 - Clear `.next` directory and rebuild
+
+**Dependency Conflicts**
+- If you encounter peer dependency conflicts during installation, use:
+  ```bash
+  npm install --legacy-peer-deps
+  ```
+- This resolves version conflicts between packages in complex dependency trees
 
 ### Debug Mode
 
