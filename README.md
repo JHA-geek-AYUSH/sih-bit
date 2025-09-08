@@ -45,7 +45,13 @@ A comprehensive Next.js-based municipal services platform for citizen engagement
 
 3. **Environment Setup**
    
-   The `.env.local` file is already configured with default values. Update the following:
+   Copy the environment template and configure your settings:
+   
+   ```bash
+   cp .env.example .env.local
+   ```
+   
+   Then update the following in `.env.local`:
    
    ```env
    # Database Configuration
