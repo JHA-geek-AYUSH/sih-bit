@@ -3,16 +3,19 @@
 import type React from "react"
 
 import { useState } from "react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { LanguageSwitcher } from "@/components/ui/language-switcher"
 import { useAuth } from "@/hooks/use-auth"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Loader2, Shield } from "lucide-react"
 
 export function LoginForm() {
+  const t = useTranslations('auth')
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
@@ -30,10 +33,10 @@ export function LoginForm() {
         // Let NextAuth handle the redirect to dashboard
         console.log('✅ Login successful, NextAuth will handle redirect')
       } else {
-        setError("Invalid email or password. Please try again.")
+        setError(t('invalidCredentials'))
       }
     } catch (err) {
-      setError("An error occurred during login. Please try again.")
+      setError(t('invalidCredentials'))
     } finally {
       setIsLoading(false)
     }
@@ -44,7 +47,8 @@ export function LoginForm() {
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center relative">
-          <div className="absolute top-4 right-4">
+          <div className="absolute top-4 right-4 flex gap-2">
+            <LanguageSwitcher />
             <ThemeToggle />
           </div>
           <div className="flex justify-center mb-4">
@@ -52,13 +56,13 @@ export function LoginForm() {
               <Shield className="h-6 w-6 text-primary-foreground" />
             </div>
           </div>
-          <CardTitle className="text-2xl font-bold">Jharkhand Municipal Corporation</CardTitle>
-          <CardDescription>Digital Governance Portal</CardDescription>
+          <CardTitle className="text-2xl font-bold">{t('loginTitle')}</CardTitle>
+          <CardDescription>{t('loginDescription')}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t('email')}</Label>
               <Input
                 id="email"
                 type="email"
@@ -70,11 +74,11 @@ export function LoginForm() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t('password')}</Label>
               <Input
                 id="password"
                 type="password"
-                placeholder="Enter your password"
+                placeholder={t('password')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -92,10 +96,10 @@ export function LoginForm() {
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Signing in...
+                  {t('login')}...
                 </>
               ) : (
-                "Sign In"
+                t('login')
               )}
             </Button>
           </form>

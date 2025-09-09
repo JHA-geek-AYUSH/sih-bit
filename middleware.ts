@@ -1,54 +1,72 @@
-import { withAuth } from "next-auth/middleware"
+import { NextResponse } from 'next/server';
+import { withAuth } from 'next-auth/middleware';
+import createIntlMiddleware from 'next-intl/middleware';
+import { locales } from './i18n';
 
-export default withAuth({
+const intlMiddleware = createIntlMiddleware({
+  locales,
+  defaultLocale: 'en',
+  localePrefix: 'as-needed'
+});
+
+const authMiddleware = withAuth({
   callbacks: {
     authorized: ({ token, req }) => {
-      const { pathname } = req.nextUrl
+      const { pathname } = req.nextUrl;
 
-      // console.log("Auth check:", pathname, "Token:", !!token)
+      // Skip auth check for locale-prefixed paths
+      const pathnameWithoutLocale = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, '') || '/';
 
       // Public pages - always allow
       if (
-        pathname === "/" || 
-        pathname.startsWith("/api/auth") ||
-        pathname.startsWith("/register") ||
-        pathname.startsWith("/forgot-password") ||
-        pathname.startsWith("/reset-password")
+        pathnameWithoutLocale === "/" || 
+        pathnameWithoutLocale.startsWith("/api/auth") ||
+        pathnameWithoutLocale.startsWith("/register") ||
+        pathnameWithoutLocale.startsWith("/forgot-password") ||
+        pathnameWithoutLocale.startsWith("/reset-password")
       ) {
-        // console.log("Public route:", pathname)
-        return true
+        return true;
       }
 
       // Protected routes - require authentication
       if (
-        pathname.startsWith("/dashboard") ||
-        pathname.startsWith("/issues") ||
-        pathname.startsWith("/analytics") ||
-        pathname.startsWith("/community") ||
-        pathname.startsWith("/reports")
+        pathnameWithoutLocale.startsWith("/dashboard") ||
+        pathnameWithoutLocale.startsWith("/issues") ||
+        pathnameWithoutLocale.startsWith("/analytics") ||
+        pathnameWithoutLocale.startsWith("/community") ||
+        pathnameWithoutLocale.startsWith("/reports")
       ) {
-        const hasAuth = !!token
-        // console.log("Protected route:", pathname, "Auth:", hasAuth)
-        return hasAuth
+        return !!token;
       }
 
       // API routes that require auth
       if (
-        pathname.startsWith("/api/") && 
-        !pathname.startsWith("/api/auth") &&
-        !pathname.startsWith("/api/test")
+        pathnameWithoutLocale.startsWith("/api/") && 
+        !pathnameWithoutLocale.startsWith("/api/auth") &&
+        !pathnameWithoutLocale.startsWith("/api/test")
       ) {
-        const hasAuth = !!token
-        // console.log("API route:", pathname, "Auth:", hasAuth)
-        return hasAuth
+        return !!token;
       }
 
-      // Default allow for other routes
-      // console.log("Default allow:", pathname)
-      return true
+      return true;
     },
   },
-})
+});
+
+export default function middleware(req: any) {
+  const { pathname } = req.nextUrl;
+  
+  // Handle internationalization first
+  const intlResponse = intlMiddleware(req);
+  
+  // If intl middleware returns a response (redirect), return it
+  if (intlResponse) {
+    return intlResponse;
+  }
+  
+  // Then handle authentication
+  return authMiddleware(req);
+}
 
 export const config = {
   matcher: [
