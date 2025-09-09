@@ -1,8 +1,18 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authConfig } from '@/auth.config';
 import { Issue, User } from '@/lib/schema';
 import { db } from '@/lib/db';
+
+interface RecentIssue {
+  id: string;
+  title: string;
+  status: string;
+  priority: string;
+  category: string;
+  createdAt: Date;
+  reportedBy: string;
+}
 
 export interface DashboardData {
   totalIssues: number;
@@ -13,14 +23,14 @@ export interface DashboardData {
   activeStaff: number;
   avgResolutionTime: number; // in hours
   citizenSatisfaction: number; // percentage
-  recentIssues: any[];
+  recentIssues: RecentIssue[];
   issuesByCategory: { [key: string]: number };
   issuesByPriority: { [key: string]: number };
   monthlyStats: { month: string; issues: number; resolved: number }[];
 }
 
 // GET /api/dashboard - Fetch real dashboard data from MongoDB
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     console.log('🎯 Dashboard API: Fetching real data from MongoDB...');
     

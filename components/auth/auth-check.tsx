@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { usePathname } from 'next/navigation'
 
@@ -10,8 +10,15 @@ import { usePathname } from 'next/navigation'
 export function AuthCheck() {
   const { status } = useSession()
   const pathname = usePathname()
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  useEffect(() => {
+    if (!mounted) return
+    
     // List of protected routes
     const protectedRoutes = ['/dashboard', '/issues', '/analytics', '/community']
     
@@ -22,12 +29,16 @@ export function AuthCheck() {
       console.log('AuthCheck: Unauthorized access detected, redirecting...')
       
       // Immediate redirect - no delays
-      window.location.replace('/')
+      if (typeof window !== 'undefined') {
+        window.location.replace('/')
+      }
     }
-  }, [status, pathname])
+  }, [mounted, status, pathname])
 
   // Additional check on component mount
   useEffect(() => {
+    if (!mounted || typeof window === 'undefined') return
+    
     const protectedRoutes = ['/dashboard', '/issues', '/analytics', '/community']
     const isProtectedRoute = protectedRoutes.some(route => window.location.pathname.startsWith(route))
     
@@ -46,7 +57,7 @@ export function AuthCheck() {
           window.location.replace('/')
         })
     }
-  }, [])
+  }, [mounted])
 
   return null // This component doesn't render anything
 }

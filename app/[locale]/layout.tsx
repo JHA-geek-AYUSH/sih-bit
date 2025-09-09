@@ -1,14 +1,14 @@
 import type React from 'react';
 import type { Metadata } from 'next';
-import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
 import { Suspense } from 'react';
 import { SessionProvider } from '@/components/providers/session-provider';
 import { ThemeProvider } from '@/components/theme-provider';
 import { SmartThemeToggle } from '@/components/smart-theme-toggle';
 import { Toaster } from '@/components/ui/toaster';
+import { ClientI18nProvider } from '@/components/providers/i18n-provider';
+import { HtmlLangProvider } from '@/components/html-lang-provider';
 import { notFound } from 'next/navigation';
-import { locales } from '@/i18n';
+import { locales, type Locale } from '@/lib/i18n';
 
 export const metadata: Metadata = {
   title: 'Jharkhand Municipal Corporation Dashboard',
@@ -35,34 +35,29 @@ export default async function LocaleLayout({
     notFound();
   }
 
-  // Providing all messages to the client side is the easiest way to get started
-  const messages = await getMessages();
-
   return (
-    <html lang={locale} suppressHydrationWarning>
-      <body suppressHydrationWarning>
-        <NextIntlClientProvider messages={messages}>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-            storageKey="jharkhand-mc-theme"
-          >
-            <SessionProvider>
-              <Suspense fallback={
-                <div className="flex min-h-screen items-center justify-center bg-background">
-                  <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-                </div>
-              }>
-                {children}
-              </Suspense>
-              <Toaster />
-            </SessionProvider>
-            <SmartThemeToggle />
-          </ThemeProvider>
-        </NextIntlClientProvider>
-      </body>
-    </html>
+    <HtmlLangProvider locale={locale}>
+      <ClientI18nProvider locale={locale as Locale}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+          storageKey="jharkhand-mc-theme"
+        >
+          <SessionProvider>
+            <Suspense fallback={
+              <div className="flex min-h-screen items-center justify-center bg-background">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+              </div>
+            }>
+              {children}
+            </Suspense>
+            <Toaster />
+          </SessionProvider>
+          <SmartThemeToggle />
+        </ThemeProvider>
+      </ClientI18nProvider>
+    </HtmlLangProvider>
   )
 }

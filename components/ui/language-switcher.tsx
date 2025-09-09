@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useLocale } from 'next-intl';
 import { useRouter, usePathname } from 'next/navigation';
 import { Button } from './button';
 import {
@@ -11,33 +10,34 @@ import {
   DropdownMenuTrigger,
 } from './dropdown-menu';
 import { Globe, Check } from 'lucide-react';
-
-const languages = [
-  { code: 'en', name: 'English', nativeName: 'English' },
-  { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी' },
-];
+import { 
+  useTranslation, 
+  languageNames, 
+  createLocalizedPath, 
+  removeLocaleFromPath 
+} from '@/lib/i18n-utils';
+import { Locale, locales } from '@/lib/i18n';
 
 export function LanguageSwitcher() {
-  const locale = useLocale();
+  const { locale } = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleLanguageChange = async (newLocale: string) => {
+  const handleLanguageChange = async (newLocale: Locale) => {
     if (newLocale === locale) return;
     
     setIsLoading(true);
     
     try {
       // Remove current locale from pathname
-      const pathnameWithoutLocale = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, '') || '/';
+      const pathWithoutLocale = removeLocaleFromPath(pathname);
       
-      // Create new path with the selected locale
-      const newPath = newLocale === 'en' 
-        ? pathnameWithoutLocale 
-        : `/${newLocale}${pathnameWithoutLocale}`;
+      // Create new path with selected locale
+      const newPath = createLocalizedPath(pathWithoutLocale, newLocale);
       
       router.push(newPath);
+      router.refresh(); // Force refresh to ensure translations update
     } catch (error) {
       console.error('Error changing language:', error);
     } finally {
@@ -45,7 +45,7 @@ export function LanguageSwitcher() {
     }
   };
 
-  const currentLanguage = languages.find(lang => lang.code === locale) || languages[0];
+  const currentLanguage = languageNames[locale as Locale] || languageNames.en;
 
   return (
     <DropdownMenu>
@@ -57,27 +57,32 @@ export function LanguageSwitcher() {
           disabled={isLoading}
         >
           <Globe className="h-4 w-4 mr-2" />
-          <span className="hidden sm:inline">{currentLanguage.nativeName}</span>
-          <span className="sm:hidden">{currentLanguage.code.toUpperCase()}</span>
+          <span className="hidden sm:inline">{currentLanguage.native}</span>
+          <span className="sm:hidden">{(locale as string).toUpperCase()}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">
-        {languages.map((language) => (
-          <DropdownMenuItem
-            key={language.code}
-            onClick={() => handleLanguageChange(language.code)}
-            className="flex items-center justify-between cursor-pointer"
-            disabled={isLoading}
-          >
-            <div className="flex flex-col">
-              <span className="text-sm font-medium">{language.nativeName}</span>
-              <span className="text-xs text-muted-foreground">{language.name}</span>
-            </div>
-            {locale === language.code && (
-              <Check className="h-4 w-4 text-primary" />
-            )}
-          </DropdownMenuItem>
-        ))}
+        {locales.map((langLocale) => {
+          const language = languageNames[langLocale];
+          const isActive = langLocale === locale;
+          
+          return (
+            <DropdownMenuItem
+              key={langLocale}
+              onClick={() => handleLanguageChange(langLocale)}
+              className="flex items-center justify-between cursor-pointer"
+              disabled={isLoading}
+            >
+              <div className="flex flex-col">
+                <span className="text-sm font-medium">{language.native}</span>
+                <span className="text-xs text-muted-foreground">{language.english}</span>
+              </div>
+              {isActive && (
+                <Check className="h-4 w-4 text-primary" />
+              )}
+            </DropdownMenuItem>
+          );
+        })}
       </DropdownMenuContent>
     </DropdownMenu>
   );

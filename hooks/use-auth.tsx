@@ -94,7 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         redirect: false, // Handle redirect manually
         email,
         password,
-        callbackUrl: '/dashboard', // Redirect to dashboard after successful login
+        // Don't set callbackUrl to avoid redirect conflicts
       });
 
       console.log('🗺️ Login result:', result);
@@ -107,14 +107,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         );
       }
 
-      // If login was successful, let NextAuth handle the redirect
+      // If login was successful, redirect to localized dashboard
       if (result?.ok) {
-        console.log('✅ Login successful, NextAuth will handle redirect');
-        // Wait a moment for session to update, then use router
-        setTimeout(() => {
-          router.push('/dashboard');
-        }, 100);
-        return true;
+        console.log('✅ Login successful, redirecting to localized dashboard');
+        return true; // Let the login form handle the redirect
       }
 
       return false;
@@ -134,7 +130,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.log('Logging out user...');
       
       // Clear any local storage or state if needed
-      localStorage.removeItem('authState');
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('authState');
+      }
       
       // Get the current window location details
       if (typeof window !== 'undefined') {

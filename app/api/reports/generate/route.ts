@@ -129,7 +129,32 @@ export async function POST(request: NextRequest) {
   }
 }
 
-function generateReportContent(data: any, format: string) {
+interface ReportData {
+  generatedAt: Date;
+  summary: {
+    totalIssues: number;
+    resolvedIssues: number;
+    pendingIssues: number;
+    resolutionRate: number;
+  };
+  categoryBreakdown: Array<{
+    category: string;
+    total: number;
+    resolved: number;
+    resolutionRate: number;
+  }>;
+  recentIssues: Array<{
+    id: string;
+    title: string;
+    category: string;
+    priority: string;
+    status: string;
+    createdAt: Date;
+    location: string;
+  }>;
+}
+
+function generateReportContent(data: ReportData, format: string) {
   const timestamp = new Date().toLocaleString();
   
   if (format === 'pdf') {
@@ -148,13 +173,13 @@ function generateReportContent(data: any, format: string) {
         },
         {
           title: 'Category Breakdown',
-          content: data.categoryBreakdown.map((cat: any) => 
+          content: data.categoryBreakdown.map(cat => 
             `${cat.category}: ${cat.total} issues (${cat.resolutionRate}% resolved)`
           )
         },
         {
           title: 'Recent Issues',
-          content: data.recentIssues.slice(0, 5).map((issue: any) => 
+          content: data.recentIssues.slice(0, 5).map(issue => 
             `${issue.title} - ${issue.status} (${issue.category})`
           )
         }

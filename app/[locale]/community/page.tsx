@@ -17,9 +17,15 @@ import {
   type Volunteer,
   type ForumPost,
 } from "@/lib/community-data"
+import { useTranslation } from "@/lib/i18n-utils"
 
-function CommunityContent() {
+interface CommunityPageProps {
+  params: Promise<{ locale: string }>
+}
+
+function CommunityContent({ locale }: { locale: string }) {
   const { user, logout } = useAuth()
+  const { t } = useTranslation()
   const [events, setEvents] = useState<CommunityEvent[]>([])
   const [volunteers, setVolunteers] = useState<Volunteer[]>([])
   const [forumPosts, setForumPosts] = useState<ForumPost[]>([])
@@ -74,7 +80,7 @@ function CommunityContent() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading community data...</p>
+          <p className="text-muted-foreground">{t('common.loading')}</p>
         </div>
       </div>
     )
@@ -87,8 +93,8 @@ function CommunityContent() {
           <Users className="h-6 w-6 text-white" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Community Engagement</h1>
-          <p className="text-muted-foreground">Connect, participate, and make a difference</p>
+          <h1 className="text-2xl font-bold text-foreground">{t('community.title')}</h1>
+          <p className="text-muted-foreground">{t('community.communityForum')}</p>
         </div>
       </div>
 
@@ -97,19 +103,19 @@ function CommunityContent() {
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="events" className="flex items-center gap-2">
             <Calendar className="h-4 w-4" />
-            Events
+            {t('community.events')}
           </TabsTrigger>
           <TabsTrigger value="volunteers" className="flex items-center gap-2">
             <Users className="h-4 w-4" />
-            Volunteers
+            {t('community.volunteers')}
           </TabsTrigger>
           <TabsTrigger value="forum" className="flex items-center gap-2">
             <MessageSquare className="h-4 w-4" />
-            Forum
+            {t('community.forum')}
           </TabsTrigger>
           <TabsTrigger value="rewards" className="flex items-center gap-2">
             <Award className="h-4 w-4" />
-            Rewards
+            {t('community.rewards')}
           </TabsTrigger>
         </TabsList>
 
@@ -128,8 +134,8 @@ function CommunityContent() {
         <TabsContent value="rewards" className="mt-6">
           <div className="text-center py-12">
             <Award className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
-            <h3 className="text-xl font-semibold mb-2">Rewards System</h3>
-            <p className="text-muted-foreground">Coming soon! Earn points and redeem rewards for community participation.</p>
+            <h3 className="text-xl font-semibold mb-2">{t('community.rewards')}</h3>
+            <p className="text-muted-foreground">{t('community.earnedRewards')} - {t('community.points')}</p>
           </div>
         </TabsContent>
       </Tabs>
@@ -137,11 +143,29 @@ function CommunityContent() {
   )
 }
 
-export default function CommunityPage() {
+export default function CommunityPage({ params }: CommunityPageProps) {
+  const [locale, setLocale] = useState('')
+  const { t } = useTranslation()
+  
+  useEffect(() => {
+    params.then(({ locale }) => setLocale(locale))
+  }, [params])
+  
+  if (!locale) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">{t('common.loading')}</p>
+        </div>
+      </div>
+    )
+  }
+  
   return (
     <ProtectedRoute requiredPermission="community.view">
       <DashboardLayout>
-        <CommunityContent />
+        <CommunityContent locale={locale} />
       </DashboardLayout>
     </ProtectedRoute>
   )

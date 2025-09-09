@@ -51,8 +51,8 @@ export async function PUT(
       );
     }
 
-    // Prepare update document
-    const updateDoc: any = {
+    // Prepare update document  
+    const updateDoc: Record<string, unknown> = {
       ...updates,
       updatedAt: new Date(),
       updatedBy: session.user?.email || 'Unknown'
@@ -117,9 +117,9 @@ export async function PUT(
     }
     
     // Safely handle date conversion
-    const safeDate = (dateValue: any, fallback: Date = new Date()) => {
+    const safeDate = (dateValue: unknown, fallback: Date = new Date()) => {
       if (!dateValue) return fallback;
-      const date = new Date(dateValue);
+      const date = new Date(dateValue as string | number | Date);
       return isNaN(date.getTime()) ? fallback : date;
     };
     

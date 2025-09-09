@@ -1,12 +1,19 @@
 "use client"
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 /**
  * Nuclear option: Completely disable browser navigation
  */
 export function NavigationBlocker() {
+  const [mounted, setMounted] = useState(false)
+
   useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  useEffect(() => {
+    if (!mounted) return
     // Method 1: History manipulation
     const blockNavigation = () => {
       // Clear all history
@@ -105,7 +112,7 @@ export function NavigationBlocker() {
       window.history.forward = originalForward
       window.history.go = originalGo
     }
-  }, [])
+  }, [mounted])
 
   return null // This component doesn't render anything
 }

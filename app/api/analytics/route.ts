@@ -4,6 +4,17 @@ import { authConfig } from '@/auth.config';
 import { db } from '@/lib/db';
 import type { AnalyticsMetric, ChartDataPoint, PerformanceIndicator } from '@/lib/analytics-data';
 
+interface AnalyticsResponse {
+  metrics?: AnalyticsMetric[];
+  charts?: {
+    issueTrends: ChartDataPoint[];
+    responseTime: ChartDataPoint[];
+    satisfaction: ChartDataPoint[];
+    departmentPerformance: ChartDataPoint[];
+  };
+  performance?: PerformanceIndicator[];
+}
+
 export async function GET(request: NextRequest) {
   console.log('🔥 GET /api/analytics - Starting analytics data fetch...');
   
@@ -28,7 +39,7 @@ export async function GET(request: NextRequest) {
     await db.connect();
     console.log('✅ Database connected, state:', db.connection?.readyState);
 
-    const response: any = {};
+    const response: AnalyticsResponse = {};
 
     if (type === 'all' || type === 'metrics') {
       console.log('📈 Calculating analytics metrics...');
@@ -336,16 +347,13 @@ async function generateChartData(dateRange: string): Promise<{
   }
 }
 
-async function calculatePerformanceIndicators(dateRange: string): Promise<PerformanceIndicator[]> {
+async function calculatePerformanceIndicators(_dateRange: string): Promise<PerformanceIndicator[]> {
   try {
     const { Issue } = await import('@/lib/schema');
 
     // Get basic stats
     const totalIssues = await Issue.countDocuments();
     const resolvedIssues = await Issue.countDocuments({ status: 'resolved' });
-    const pendingIssues = await Issue.countDocuments({ 
-      status: { $in: ['open', 'in-progress'] } 
-    });
     const criticalIssues = await Issue.countDocuments({ priority: 'high' });
 
     // Calculate performance indicators

@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { useAuth } from "@/hooks/use-auth"
 import { usePermissions } from "@/hooks/use-permissions"
+import { LanguageSwitcher } from "@/components/ui/language-switcher"
+import { useTranslation, createLocalizedPath } from "@/lib/i18n-utils"
 import { BarChart3, FileText, Users, MapPin, Bell, Settings, LogOut, Menu, X, Sun, Moon } from "lucide-react"
 
 /**
@@ -22,28 +24,28 @@ import { BarChart3, FileText, Users, MapPin, Bell, Settings, LogOut, Menu, X, Su
  * - Connect to state portal APIs and Digital India services
  */
 
-const navigationItems = [
+const getNavigationItems = (t: any, locale: string) => [
   {
-    title: "Dashboard",
-    href: "/dashboard",
+    title: t('navigation.dashboard'),
+    href: `/${locale}/dashboard`,
     icon: BarChart3,
     permission: "dashboard.view",
   },
   {
-    title: "Issues",
-    href: "/issues",
+    title: t('navigation.issues'),
+    href: `/${locale}/issues`,
     icon: FileText,
     permission: "issues.view",
   },
   {
-    title: "Analytics",
-    href: "/analytics",
+    title: t('navigation.analytics'),
+    href: `/${locale}/analytics`,
     icon: BarChart3,
     permission: "analytics.view",
   },
   {
-    title: "Community",
-    href: "/community",
+    title: t('navigation.community'),
+    href: `/${locale}/community`,
     icon: Users,
     permission: "community.view",
   },
@@ -55,6 +57,7 @@ export function TopNavigation() {
   const router = useRouter()
   const { user } = useAuth()
   const { can } = usePermissions()
+  const { t, locale } = useTranslation()
 
   const handleLogout = async () => {
     try {
@@ -69,11 +72,14 @@ export function TopNavigation() {
     } catch (error) {
       console.error('Logout error:', error)
       // Fallback: redirect to homepage manually (better UI)
-      window.location.href = '/'
+      if (typeof window !== 'undefined') {
+        window.location.href = '/'
+      }
     }
   }
 
   // Filter navigation based on user permissions
+  const navigationItems = getNavigationItems(t, locale)
   const allowedItems = navigationItems.filter((item) => can(item.permission as any))
 
   return (
@@ -97,7 +103,7 @@ export function TopNavigation() {
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           {/* Logo and Title */}
           <div className="flex items-center space-x-4">
-            <Link href="/dashboard" className="flex items-center space-x-3">
+            <Link href={`/${locale}/dashboard`} className="flex items-center space-x-3">
               <div className="bg-white p-2 rounded-lg">
                 <MapPin className="h-6 w-6 text-blue-900" />
               </div>
@@ -147,6 +153,7 @@ export function TopNavigation() {
               </div>
 
               <div className="flex items-center space-x-1">
+                <LanguageSwitcher />
                 <Button variant="ghost" size="sm" className="text-white hover:bg-white/10">
                   <Bell className="h-4 w-4" />
                 </Button>
@@ -158,13 +165,15 @@ export function TopNavigation() {
                     variant="ghost"
                     size="icon"
                     onClick={() => {
-                      const html = document.documentElement;
-                      if (html.classList.contains('dark')) {
-                        html.classList.remove('dark');
-                        localStorage.setItem('theme', 'light');
-                      } else {
-                        html.classList.add('dark');
-                        localStorage.setItem('theme', 'dark');
+                      if (typeof window !== 'undefined') {
+                        const html = document.documentElement;
+                        if (html.classList.contains('dark')) {
+                          html.classList.remove('dark');
+                          localStorage.setItem('theme', 'light');
+                        } else {
+                          html.classList.add('dark');
+                          localStorage.setItem('theme', 'dark');
+                        }
                       }
                     }}
                     className="text-white hover:bg-white/10 border border-white/20"
@@ -183,7 +192,7 @@ export function TopNavigation() {
                   title="Logout"
                 >
                   <LogOut className="h-4 w-4 mr-1" />
-                  <span className="hidden xl:inline">Logout</span>
+                  <span className="hidden xl:inline">{t('navigation.logout')}</span>
                 </Button>
               </div>
             </div>

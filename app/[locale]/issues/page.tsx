@@ -1,13 +1,23 @@
 'use client';
 
-import { Suspense, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
+import { Suspense, useEffect, useState } from 'react';
 import IssuesList from './IssuesList';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ProtectedRoute } from '@/components/auth/protected-route';
+import { useTranslation } from '@/lib/i18n-utils';
 
-export default function IssuesPage() {
+interface IssuesPageProps {
+  params: Promise<{ locale: string }>
+}
+
+export default function IssuesPage({ params }: IssuesPageProps) {
+  const [locale, setLocale] = useState('')
+  const { t } = useTranslation()
+  
+  useEffect(() => {
+    params.then(({ locale }) => setLocale(locale))
+  }, [params])
+  
   return (
     <ProtectedRoute requiredPermissions={["issues.view"]}>
       <Suspense fallback={
@@ -25,7 +35,7 @@ export default function IssuesPage() {
           <Skeleton className="h-96 w-full" />
         </div>
       }>
-        <IssuesList />
+        {locale && <IssuesList locale={locale} />}
       </Suspense>
     </ProtectedRoute>
   );

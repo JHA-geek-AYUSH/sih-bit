@@ -14,6 +14,7 @@
 
 export interface Issue {
   id: string
+  _id?: string  // MongoDB ObjectId as string
   title: string
   description: string
   category: "infrastructure" | "sanitation" | "utilities" | "safety" | "environment"

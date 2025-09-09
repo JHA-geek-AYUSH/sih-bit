@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authConfig } from '@/auth.config';
 import { connectToDatabase } from '@/lib/mongodb';
+import { Db } from 'mongodb';
 
 export async function POST(request: NextRequest) {
   console.log('🔥 POST /api/reports/system - Starting system report generation...');
@@ -73,7 +74,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-async function generateDailyReport(db: any) {
+async function generateDailyReport(db: Db) {
   const issuesCollection = db.collection('issues');
   const now = new Date();
   const startOfDay = new Date(now.setHours(0, 0, 0, 0));
@@ -136,7 +137,7 @@ async function generateDailyReport(db: any) {
   };
 }
 
-async function generateWeeklyReport(db: any) {
+async function generateWeeklyReport(db: Db) {
   const issuesCollection = db.collection('issues');
   const now = new Date();
   
@@ -291,7 +292,7 @@ async function generateWeeklyReport(db: any) {
   };
 }
 
-async function generateMonthlyReport(db: any) {
+async function generateMonthlyReport(db: Db) {
   const issuesCollection = db.collection('issues');
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -388,7 +389,7 @@ async function generateMonthlyReport(db: any) {
   };
 }
 
-async function generateYearlyReport(db: any) {
+async function generateYearlyReport(db: Db) {
   const issuesCollection = db.collection('issues');
   const now = new Date();
   const startOfYear = new Date(now.getFullYear(), 0, 1);

@@ -3,7 +3,8 @@
 import type React from "react"
 
 import { useState } from "react"
-import { useTranslations } from "next-intl"
+import { useRouter } from "next/navigation"
+import { useI18n } from "@/hooks/use-i18n"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -15,7 +16,8 @@ import { ThemeToggle } from "@/components/theme-toggle"
 import { Loader2, Shield } from "lucide-react"
 
 export function LoginForm() {
-  const t = useTranslations('auth')
+  const { t, locale } = useI18n()
+  const router = useRouter()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
@@ -30,13 +32,14 @@ export function LoginForm() {
     try {
       const success = await login(email, password)
       if (success) {
-        // Let NextAuth handle the redirect to dashboard
-        console.log('✅ Login successful, NextAuth will handle redirect')
+        // Redirect to locale-specific dashboard
+        console.log('✅ Login successful, redirecting to dashboard')
+        router.push(`/${locale}/dashboard`)
       } else {
-        setError(t('invalidCredentials'))
+        setError(t('auth.invalidCredentials'))
       }
     } catch (err) {
-      setError(t('invalidCredentials'))
+      setError(t('auth.invalidCredentials'))
     } finally {
       setIsLoading(false)
     }
@@ -56,13 +59,13 @@ export function LoginForm() {
               <Shield className="h-6 w-6 text-primary-foreground" />
             </div>
           </div>
-          <CardTitle className="text-2xl font-bold">{t('loginTitle')}</CardTitle>
-          <CardDescription>{t('loginDescription')}</CardDescription>
+          <CardTitle className="text-2xl font-bold">{t('auth.loginTitle')}</CardTitle>
+          <CardDescription>{t('auth.loginDescription')}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">{t('email')}</Label>
+              <Label htmlFor="email">{t('auth.email')}</Label>
               <Input
                 id="email"
                 type="email"
@@ -74,11 +77,11 @@ export function LoginForm() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">{t('password')}</Label>
+              <Label htmlFor="password">{t('auth.password')}</Label>
               <Input
                 id="password"
                 type="password"
-                placeholder={t('password')}
+                placeholder={t('auth.password')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -96,13 +99,26 @@ export function LoginForm() {
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {t('login')}...
+                  {t('auth.login')}...
                 </>
               ) : (
-                t('login')
+                t('auth.login')
               )}
             </Button>
           </form>
+
+          <div className="mt-6 text-center">
+            <p className="text-sm text-muted-foreground">
+              {t('auth.noAccount')}{' '}
+              <button
+                onClick={() => router.push(`/${locale}/register`)}
+                className="font-medium text-primary hover:underline"
+                disabled={isLoading}
+              >
+                {t('auth.signUp')}
+              </button>
+            </p>
+          </div>
 
           <div className="mt-6 p-4 bg-muted rounded-lg">
             <p className="text-sm font-medium mb-2">Demo Credentials:</p>

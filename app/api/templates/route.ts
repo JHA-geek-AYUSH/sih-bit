@@ -33,9 +33,9 @@ export async function GET(request: NextRequest) {
     // Transform MongoDB documents to match ReportTemplate interface
     const formattedTemplates: ReportTemplate[] = templates.map(template => {
       // Safely handle date conversion
-      const safeDate = (dateValue: any, fallback: Date = new Date()) => {
+      const safeDate = (dateValue: unknown, fallback: Date = new Date()) => {
         if (!dateValue) return fallback;
-        const date = new Date(dateValue);
+        const date = new Date(dateValue as string | number | Date);
         return isNaN(date.getTime()) ? fallback : date;
       };
       

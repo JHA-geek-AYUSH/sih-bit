@@ -17,9 +17,15 @@ import {
   type PerformanceIndicator,
 } from "@/lib/analytics-data"
 import { toast } from "@/components/ui/use-toast"
+import { useTranslation } from "@/lib/i18n-utils"
 
-function AnalyticsContent() {
+interface AnalyticsPageProps {
+  params: Promise<{ locale: string }>
+}
+
+function AnalyticsContent({ locale }: { locale: string }) {
   const { user, logout, isLoading: authLoading } = useAuth()
+  const { t } = useTranslation()
   const [metrics, setMetrics] = useState<AnalyticsMetric[]>([])
   const [issueTrends, setIssueTrends] = useState<ChartDataPoint[]>([])
   const [responseTimeData, setResponseTimeData] = useState<ChartDataPoint[]>([])
@@ -82,8 +88,8 @@ function AnalyticsContent() {
         }
         
         toast({
-          title: "Analytics Updated",
-          description: "Real-time data loaded successfully",
+          title: t('analytics.refreshData'),
+          description: t('analytics.loading'),
           duration: 3000,
         });
         
@@ -91,8 +97,8 @@ function AnalyticsContent() {
         console.error("Failed to load analytics data:", error);
         toast({
           variant: "destructive",
-          title: "Error",
-          description: error instanceof Error ? error.message : "Failed to load analytics data",
+          title: t('common.error'),
+          description: error instanceof Error ? error.message : t('analytics.noDataAvailable'),
           duration: 5000,
         });
         
@@ -129,8 +135,8 @@ function AnalyticsContent() {
     try {
       // Show loading toast
       toast({
-        title: "Generating PDF Report",
-        description: "Please wait while we generate your PDF report...",
+        title: t('analytics.generateReport'),
+        description: t('analytics.downloadPDF'),
         duration: 3000,
       });
 
@@ -176,8 +182,8 @@ function AnalyticsContent() {
 
       // Show success notification
       toast({
-        title: "PDF Report Generated",
-        description: `Successfully generated ${templateName} with ${result.data.summary.totalIssues} issues data`,
+        title: t('analytics.downloadPDF'),
+        description: `${t('common.success')} - ${templateName}`,
         duration: 5000,
       });
 
@@ -215,8 +221,8 @@ function AnalyticsContent() {
       setReportTemplates((prev) => [result.template, ...prev]);
       
       toast({
-        title: "Template Created",
-        description: `"${template.name}" has been saved to database`,
+        title: t('common.success'),
+        description: `"${template.name}" ${t('common.save')}`,
         duration: 3000,
       });
       
@@ -376,7 +382,7 @@ function AnalyticsContent() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading analytics data...</p>
+          <p className="text-muted-foreground">{t('analytics.loading')}</p>
         </div>
       </div>
     )
@@ -390,9 +396,9 @@ function AnalyticsContent() {
           <BarChart3 className="h-6 w-6 text-white" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Analytics & Reporting</h1>
+          <h1 className="text-2xl font-bold text-foreground">{t('analytics.title')}</h1>
           <p className="text-muted-foreground">
-            Jharkhand Municipal Corporation - Performance insights and automated reporting
+            {t('analytics.overview')} - {t('analytics.performanceMetrics')}
           </p>
         </div>
       </div>
@@ -425,9 +431,9 @@ function AnalyticsContent() {
         kpisContent={
           <div className="text-center py-12">
             <Target className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
-            <h3 className="text-xl font-semibold mb-2">KPI Dashboard</h3>
+            <h3 className="text-xl font-semibold mb-2">{t('analytics.kpiOverview')}</h3>
             <p className="text-muted-foreground">
-              Key Performance Indicators dashboard coming soon with advanced tracking and alerts.
+              {t('analytics.kpiOverview')} - {t('analytics.realTimeUpdates')}
             </p>
           </div>
         }
@@ -436,11 +442,29 @@ function AnalyticsContent() {
   )
 }
 
-export default function AnalyticsPage() {
+export default function AnalyticsPage({ params }: AnalyticsPageProps) {
+  const [locale, setLocale] = React.useState('')
+  const { t } = useTranslation()
+  
+  React.useEffect(() => {
+    params.then(({ locale }) => setLocale(locale))
+  }, [params])
+  
+  if (!locale) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">{t('common.loading')}</p>
+        </div>
+      </div>
+    )
+  }
+  
   return (
     <ProtectedRoute requiredPermission="analytics.view">
       <DashboardLayout>
-        <AnalyticsContent />
+        <AnalyticsContent locale={locale} />
       </DashboardLayout>
     </ProtectedRoute>
   )
